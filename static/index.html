@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>SQL Mediator</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="brand">SQL Mediator</span>
+      <nav aria-label="Разделы приложения">
+        <button type="button" class="nav-button active" data-view="workspace" aria-current="page">Запрос</button>
+        <button type="button" class="nav-button" data-view="source-view">Источники</button>
+        <button type="button" class="nav-button" data-view="history-view">История</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section id="workspace" aria-labelledby="workspace-title">
+      <div class="workstation">
+        <section class="panel editor" aria-labelledby="workspace-title">
+          <div class="panel-heading">
+            <h1 id="workspace-title"><label for="sql">SQL-запрос</label></h1>
+            <button type="button" id="clear" class="thin" disabled>Очистить</button>
+          </div>
+          <form id="query-form">
+            <textarea id="sql" maxlength="8000" spellcheck="false" autocapitalize="off" disabled required></textarea>
+            <div class="actions">
+              <button type="submit" class="primary" id="run" disabled>Выполнить запрос</button>
+              <span class="shortcut" aria-hidden="true">⌘ / Ctrl + Enter</span>
+            </div>
+          </form>
+          <p id="query-status" class="status" role="status"></p>
+        </section>
+
+        <aside class="panel catalog-mini" aria-labelledby="catalog-title">
+          <div class="panel-heading"><h2 id="catalog-title">Доступные таблицы</h2></div>
+          <div id="catalog-mini"></div>
+        </aside>
+      </div>
+
+      <section id="execution" class="execution" aria-labelledby="execution-title" hidden>
+        <section class="panel output">
+          <div class="panel-heading">
+            <h2 id="execution-title" tabindex="-1">Результат</h2>
+            <div class="output-actions">
+              <span id="row-count" class="muted"></span>
+              <button type="button" class="thin" id="export" hidden disabled>Скачать в Excel</button>
+            </div>
+          </div>
+          <div id="insights" class="insights-panel" hidden></div>
+          <p id="export-status" class="status" role="status"></p>
+          <div class="table-wrap">
+            <table id="result-table"><thead></thead><tbody></tbody></table>
+          </div>
+          <p id="no-rows" class="muted" hidden>Запрос вернул пустой результат.</p>
+        </section>
+        <div id="execution-plan"></div>
+      </section>
+    </section>
+
+    <section id="source-view" aria-labelledby="source-title" hidden>
+      <h1 id="source-title">Источники данных</h1>
+      <div id="sources" class="source-grid"></div>
+      <details class="panel mediator-profile" id="mediator-profile">
+        <summary>Профиль медиатора Python</summary>
+        <div id="mediator-profile-content"></div>
+      </details>
+    </section>
+
+    <section id="history-view" aria-labelledby="history-title" hidden>
+      <h1 id="history-title">История запросов</h1>
+      <p class="status" id="history-status" role="status"></p>
+      <section class="panel history-panel">
+        <p id="no-history">Выполненных запросов пока нет.</p>
+        <div id="history-table" class="table-wrap" hidden></div>
+      </section>
+      <section id="history-entry" hidden>
+        <div class="panel history-query">
+          <div class="panel-heading">
+            <h2 id="history-entry-title">Сохранённый запрос</h2>
+            <button type="button" class="thin" id="reuse">Открыть в редакторе</button>
+          </div>
+          <pre id="history-sql"></pre>
+        </div>
+        <div id="history-plan"></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="data-preview" aria-labelledby="preview-title">
+    <div class="panel-heading">
+      <h2 id="preview-title">Данные таблицы</h2>
+      <form method="dialog">
+        <button type="submit" class="thin" autofocus>Закрыть</button>
+      </form>
+    </div>
+    <p id="preview-status" class="status" role="status"></p>
+    <div id="preview-content" class="table-wrap" hidden>
+      <table id="preview-table"><thead></thead><tbody></tbody></table>
+    </div>
+  </dialog>
+
+  <template id="plan-template">
+    <section class="panel plan">
+      <div class="panel-heading">
+        <h2>План выполнения</h2>
+        <span class="selected-label">Выбран по минимальной оценке</span>
+      </div>
+      <div class="plan-summary"></div>
+      <div class="plan-body">
+        <section class="plan-tree" aria-label="Физический план"></section>
+        <section class="plan-alternatives" aria-label="Стоимость альтернатив">
+          <h3>Оценки альтернатив</h3>
+          <div class="alternatives"></div>
+          <p class="cost-note">Стоимость — прогноз в миллисекундах по пробным операциям. Фактическое время измеряется только для выбранного плана.</p>
+          <div class="chart-frame">
+            <canvas id="cost-chart" role="img"></canvas>
+          </div>
+        </section>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

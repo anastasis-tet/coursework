@@ -1,0 +1,5 @@
+duckdb>=1.4,<2
+Flask>=3.1,<4
+sqlglot>=29,<30
+pandas>=2.3.3,<4
+openpyxl>=3.1,<4
